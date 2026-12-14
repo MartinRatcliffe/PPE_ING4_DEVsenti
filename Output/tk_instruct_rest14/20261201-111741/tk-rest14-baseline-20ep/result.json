@@ -1,0 +1,44 @@
+{
+  "run": "baseline",
+  "experiment_name": "tk-rest14-baseline-20ep",
+  "source": "Protocole du run T5 rest14-baseline-20ep (notre côté)",
+  "model": "allenai/tk-instruct-base-def-pos",
+  "train_csv": "C:\\Users\\mnewe\\InstructABSA\\Dataset\\SemEval14\\Train\\Restaurants_Train.csv",
+  "test_csv": "C:\\Users\\mnewe\\InstructABSA\\Dataset\\SemEval14\\Test\\Restaurants_Test.csv",
+  "hyperparameters": {
+    "inst_type": 2,
+    "set_instruction_key": 1,
+    "num_train_epochs": 20,
+    "per_device_train_batch_size": 16,
+    "per_device_eval_batch_size": 16,
+    "learning_rate": 5e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "evaluation_strategy": "no",
+    "save_strategy": "no",
+    "sample_size": 1.0
+  },
+  "seeds": {
+    "trainer_seed": 42,
+    "train_shuffle_random_state": 1999
+  },
+  "smoke_test": false,
+  "git_commit": "80419f165f0582a82ad9e36e62ef5b3dbea28696",
+  "train_command": "C:\\Users\\mnewe\\InstructABSA\\.venv\\Scripts\\python.exe C:\\Users\\mnewe\\InstructABSA\\run_model.py -mode train -task ate -model_checkpoint allenai/tk-instruct-base-def-pos -experiment_name tk-rest14-baseline-20ep -output_dir C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\checkpoints -id_tr_data_path C:\\Users\\mnewe\\InstructABSA\\Dataset\\SemEval14\\Train\\Restaurants_Train.csv -inst_type 2 -set_instruction_key 1 -num_train_epochs 20 -per_device_train_batch_size 16 -per_device_eval_batch_size 16 -learning_rate 5e-05 -weight_decay 0.01 -warmup_ratio 0.1 -evaluation_strategy no -save_strategy no",
+  "eval_command": "C:\\Users\\mnewe\\InstructABSA\\.venv\\Scripts\\python.exe C:\\Users\\mnewe\\InstructABSA\\run_model.py -mode eval -task ate -model_checkpoint C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\checkpoints\\ate\\allenaitk-instruct-base-def-pos-tk-rest14-baseline-20ep -experiment_name tk-rest14-baseline-20ep -inst_type 2 -set_instruction_key 1 -id_te_data_path C:\\Users\\mnewe\\InstructABSA\\Dataset\\SemEval14\\Test\\Restaurants_Test.csv -output_path C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\predictions -per_device_eval_batch_size 16",
+  "train_log": "C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\logs\\train.log",
+  "eval_log": "C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\logs\\eval.log",
+  "checkpoint": "C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\checkpoints\\ate\\allenaitk-instruct-base-def-pos-tk-rest14-baseline-20ep",
+  "started_utc": "2026-12-01T10:17:43+00:00",
+  "status": "success",
+  "train_rows": 3041,
+  "metrics": {
+    "precision": 0.9421921921921922,
+    "recall": 0.9429000751314801,
+    "f1": 0.9425460007510327
+  },
+  "predictions_csv": "C:\\Users\\mnewe\\InstructABSA\\Output\\tk_instruct_rest14\\20261201-111741\\tk-rest14-baseline-20ep\\predictions\\tk-rest14-baseline-20ep_id_test.csv",
+  "prediction_rows": 800,
+  "finished_utc": "2026-12-01T17:24:19+00:00",
+  "duration_min": 426.6
+}
