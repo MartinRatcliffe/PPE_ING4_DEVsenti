@@ -1,0 +1,14 @@
+# Versions exactes de l'environnement qui a produit les runs T5 / Tk-Instruct (Python 3.12, CUDA 12.8).
+# Installer torch depuis l'index CUDA :
+#   pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements-experience3.txt
+accelerate==0.34.2
+datasets==3.6.0
+evaluate==0.4.6
+numpy==2.5.5
+pandas==3.1.1
+requests==2.34.2
+scikit-learn==1.9.1
+sentencepiece==0.2.3
+tokenizers==0.19.1
+transformers==4.44.2

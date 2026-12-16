@@ -10,6 +10,15 @@ from transformers import (
 )
 
 
+def allow_trainer_rng_state_loading():
+    """torch>=2.6 loads with weights_only=True by default, but transformers 4.44 reads the
+    checkpoint's rng_state.pth (which contains numpy RNG state) with a plain torch.load.
+    Allowlist the numpy types it needs; only used when resuming from our own checkpoints."""
+    core = getattr(np, "_core", None) or np.core
+    torch.serialization.add_safe_globals([core.multiarray._reconstruct, np.ndarray, np.dtype,
+                                          type(np.dtype(np.uint32))])
+
+
 class T5Generator:
     def __init__(self, model_checkpoint):
         self.tokenizer = AutoTokenizer.from_pretrained(model_checkpoint)
@@ -53,7 +62,10 @@ class T5Generator:
         # Finetune the model
         torch.cuda.empty_cache()
         print('\nModel training started ....')
-        trainer.train()
+        if args.resume_from_checkpoint:
+            print('Resuming from checkpoint:', args.resume_from_checkpoint)
+            allow_trainer_rng_state_loading()
+        trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
 
         # Save best model
         trainer.save_model()
@@ -180,7 +192,10 @@ class T5Classifier:
         # Finetune the model
         torch.cuda.empty_cache()
         print('\nModel training started ....')
-        trainer.train()
+        if args.resume_from_checkpoint:
+            print('Resuming from checkpoint:', args.resume_from_checkpoint)
+            allow_trainer_rng_state_loading()
+        trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
 
         # Save best model
         trainer.save_model()

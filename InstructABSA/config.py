@@ -71,4 +71,6 @@ class Config(object):
         parser.add_argument('-predict_with_generate', help='Predict with generate', default=True, type=bool)
         parser.add_argument('-max_token_length', help='Sets maximum token output length', default=128, type=bool)
         parser.add_argument('-test_input', help='The input review to test', type=str)
+        parser.add_argument('-save_total_limit', help='Max number of Trainer checkpoints kept', default=None, type=int)
+        parser.add_argument('-resume_from_checkpoint', help='Trainer checkpoint dir to resume from (model, optimizer, scheduler, RNG)', default=None, type=str)
         return parser

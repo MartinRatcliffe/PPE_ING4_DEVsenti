@@ -1,0 +1,13 @@
+{
+  "experiment": "rest14_agentic_500",
+  "source_agentic_accepted": "C:\\Users\\mnewe\\InstructABSA\\Output\\synthetic\\rest14_agentic_qwen2.5-7b\\accepted_agentic.jsonl",
+  "source_agentic_accepted_sha256": "f1de73f89869983d067e2d2382b11f2fad2e149b7bde4df40b323d838dee0841",
+  "real_train_csv": "C:\\Users\\mnewe\\InstructABSA\\Dataset\\SemEval14\\Train\\Restaurants_Train.csv",
+  "real_train_csv_sha256": "b3342c626a1d06af9f7d5d179f5a5901f0b2c7292f35011e85cbf41029c6a43e",
+  "real_train_rows": 3041,
+  "agentic_synthetic_rows": 500,
+  "mixed_train_rows": 3541,
+  "synthetic_csv": "C:\\Users\\mnewe\\InstructABSA\\Output\\rest14_agentic\\data\\rest14_agentic_synthetic_500.csv",
+  "mixed_csv": "C:\\Users\\mnewe\\InstructABSA\\Output\\rest14_agentic\\data\\rest14_agentic_mixed_3541.csv",
+  "source_note": "Only raw_text/aspectTerms from accepted_agentic.jsonl are used. Experience 2 generated raw_text values are not copied."
+}

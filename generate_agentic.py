@@ -70,11 +70,22 @@ def exact_term_span(sentence, term):
     return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", sentence, flags=re.I)
 
 
+# Local adaptation (opt-in via --lenient-lists): Qwen2.5-7B often writes
+# Polarity=[positive, negative] without quotes, which ast.literal_eval rejects.
+# Lenient mode only accepts a bracketed, comma-separated list; the content checks
+# (terms/polarities identical to the policy, in order) are unchanged.
+LENIENT_LISTS = False
+
+
 def parse_list(value):
     value = value.strip()
     try:
         parsed = ast.literal_eval(value)
     except Exception as exc:
+        if LENIENT_LISTS and value.startswith("[") and value.endswith("]"):
+            items = [x.strip().strip("'\"").strip() for x in value[1:-1].split(",")]
+            if items and all(items):
+                return items
         raise ValueError("format:list_not_python_literal") from exc
     if isinstance(parsed, (list, tuple)):
         return [str(x).strip() for x in parsed]
@@ -246,7 +257,14 @@ def main():
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--max-retries-per-policy", type=int, default=5)
     parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--lenient-lists", action="store_true",
+                        help="accept unquoted lists such as Polarity=[positive, negative] (local adaptation)")
+    parser.add_argument("--reserve-policies", default=None,
+                        help="extra policies (same JSONL fields) used, in order, only when a policy "
+                             "exhausts its retries; generation stops at n-target accepted (local adaptation)")
     args = parser.parse_args()
+    global LENIENT_LISTS
+    LENIENT_LISTS = args.lenient_lists
 
     os.makedirs(args.out_dir, exist_ok=True)
     attempts_path = os.path.join(args.out_dir, "attempts_agentic.jsonl")
@@ -257,6 +275,9 @@ def main():
     if len(policies) < args.n_target:
         raise ValueError(f"Il faut {args.n_target} consignes; fichier trouvé: {len(policies)}")
     policies = policies[:args.n_target]
+    n_primary = len(policies)
+    if args.reserve_policies:
+        policies = policies + read_jsonl(args.reserve_policies)
 
     normalized_policies = []
     for i, source in enumerate(policies, 1):
@@ -334,6 +355,17 @@ def main():
             raise ValueError("run_config.json a changé depuis le début de cette génération.")
         if prior_config.get("generator_model") != args.model:
             raise ValueError("Le modèle ne correspond pas à la configuration de la génération déjà commencée.")
+        for key in ("seed", "temperature", "num_predict", "max_retries_per_policy", "lenient_lists"):
+            if prior_config.get(key, False if key == "lenient_lists" else None) != getattr(args, key):
+                raise ValueError(f"Paramètre {key} différent de la génération déjà commencée.")
+        reserve_hash = sha256_file(args.reserve_policies) if args.reserve_policies else None
+        if prior_config.get("reserve_policies_sha256") not in (None, reserve_hash):
+            raise ValueError("Le fichier de consignes de réserve a changé depuis le début de cette génération.")
+        if reserve_hash and prior_config.get("reserve_policies_sha256") is None:
+            prior_config.update(reserve_policies=os.path.abspath(args.reserve_policies),
+                                reserve_policies_sha256=reserve_hash, reserve_added_utc=utc_now())
+            with open(config_path, "w", encoding="utf-8") as f:
+                json.dump(prior_config, f, ensure_ascii=False, indent=2)
     else:
         config = {
             "experiment": "rest14_agentic_500_20ep",
@@ -356,6 +388,10 @@ def main():
             "train_csv": os.path.abspath(args.train_csv),
             "train_csv_sha256": sha256_file(args.train_csv),
             "source_direct_run_config": source_config,
+            "lenient_lists": args.lenient_lists,
+            "reserve_policies": os.path.abspath(args.reserve_policies) if args.reserve_policies else None,
+            "reserve_policies_sha256": sha256_file(args.reserve_policies) if args.reserve_policies else None,
+            "n_primary_policies": n_primary,
             "method_note": "New sentence generated per policy; a second, separate Ollama call audits aspects, polarity and unannotated extra aspects."
         }
         with open(config_path, "w", encoding="utf-8") as f:
@@ -364,6 +400,8 @@ def main():
     print(f"Consignes: {len(normalized_policies)} | déjà acceptées: {len(accepted)}")
     total_attempts = len(attempts)
     for policy in normalized_policies:
+        if len(accepted_by_policy) >= args.n_target:
+            break
         idx = policy["policy_index"]
         if idx in accepted_by_policy:
             continue
@@ -448,11 +486,17 @@ def main():
         if idx % 10 == 0:
             print(f"Progression: {idx}/{args.n_target} consignes; {len(accepted_by_policy)} acceptées.")
 
-    missing = [p["policy_index"] for p in normalized_policies if p["policy_index"] not in accepted_by_policy]
+    missing = [p["policy_index"] for p in normalized_policies[:n_primary] if p["policy_index"] not in accepted_by_policy]
     print(f"\nTotal accepté: {len(accepted_by_policy)}/{args.n_target}")
     print(f"Tentatives enregistrées dans: {attempts_path}")
     print(f"Consignes acceptées dans: {accepted_path}")
-    if missing:
+    if args.reserve_policies:
+        used = sorted(i for i in accepted_by_policy if i > n_primary)
+        print(f"Consignes principales épuisées ({len(missing)}): {missing}")
+        print(f"Consignes de réserve acceptées ({len(used)}): {used}")
+        if len(accepted_by_policy) < args.n_target:
+            raise SystemExit("Génération incomplète : réserve insuffisante ou épuisée.")
+    elif missing:
         print("Consignes non satisfaites:", missing)
         raise SystemExit("Génération incomplète. Examine attempts_agentic.jsonl, puis relance avec --max-retries-per-policy plus élevé.")
     print("Génération agentique terminée.")

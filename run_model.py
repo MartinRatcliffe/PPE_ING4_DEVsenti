@@ -80,7 +80,9 @@ training_args = {
                 'push_to_hub': config.push_to_hub,
                 'eval_accumulation_steps': config.eval_accumulation_steps,
                 'predict_with_generate': config.predict_with_generate,
-                'use_mps_device': use_mps
+                'use_mps_device': use_mps,
+                'save_total_limit': config.save_total_limit,
+                'resume_from_checkpoint': config.resume_from_checkpoint
             }
 
 # Create T5 model object
